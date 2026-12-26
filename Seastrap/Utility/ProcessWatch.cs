@@ -1,4 +1,4 @@
-using System.Runtime.InteropServices;
+﻿using System.Runtime.InteropServices;
 using System.Windows;
 
 using Microsoft.Win32;
@@ -1160,6 +1160,13 @@ namespace Seastrap.Utility
                     // not egress.
                     if (state == MIB_TCP_STATE_LISTEN || remotePort == 0
                         || remoteAddress == "0.0.0.0" || remoteAddress == "::")
+                        continue;
+
+                    // Loopback is local IPC (Roblox's own helper
+                    // services listen on 127.0.0.1 high ports), not
+                    // egress; alerting on it is a false positive.
+                    if (IPAddress.TryParse(remoteAddress, out IPAddress? remoteIp)
+                        && IPAddress.IsLoopback(remoteIp))
                         continue;
 
                     string endpoint = $"{remoteAddress}:{remotePort}";
