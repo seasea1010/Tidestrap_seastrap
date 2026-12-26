@@ -1,4 +1,4 @@
-using System.Drawing;
+﻿using System.Drawing;
 using System.IO;
 using System.Windows.Media.Imaging;
 using System.Windows.Media;
@@ -11,8 +11,12 @@ namespace Seastrap.Extensions
 
         public static ImageSource GetImageSource(this Icon icon, bool handleException = true)
         {
+            // Request the largest frame before saving: the default
+            // Icon size is 32x32, so dialogs that show the icon at
+            // 80px were upscaling a tiny frame and looked blurry.
+            using Icon large = new(icon, new Size(256, 256));
             using MemoryStream stream = new();
-            icon.Save(stream);
+            large.Save(stream);
             stream.Seek(0, SeekOrigin.Begin);
 
             if (handleException)
