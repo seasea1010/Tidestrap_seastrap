@@ -430,6 +430,7 @@ namespace Seastrap.Utility
             private readonly object _denylistLock = new();
             private readonly HashSet<string> _seenConnections = new(StringComparer.Ordinal);
             private readonly HashSet<string> _distinctEndpoints = new(StringComparer.Ordinal);
+            private readonly HashSet<string> _alertedEndpoints = new(StringComparer.Ordinal);
 
             public WatchState(int rootPid, string versionFolder, bool archiveSourced)
             {
@@ -1193,8 +1194,12 @@ namespace Seastrap.Utility
                             "Webhook やファイル共有・貼り付けサイトへの接続は、盗んだ情報を送り出す動きの可能性があります。" +
                             "（CDN のアドレス共有で誤判定することもあります）");
                     }
-                    else if (remotePort is not (80 or 443))
+                    else if (remotePort is not (80 or 443)
+                        && _alertedEndpoints.Add(endpoint))
                     {
+                        // once per endpoint: the same connection is
+                        // seen on every poll and must not spam the
+                        // log with identical alerts
                         Alert("EgressUnusualPort",
                             "Roblox が、通常とは違うポートへ接続しました。",
                             $"接続先: {endpoint}\n" +
